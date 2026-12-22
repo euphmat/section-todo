@@ -1,0 +1,134 @@
+{
+  "name": "section-todo",
+  "displayName": "Section TODO",
+  "description": "サイドバーに表示する、セクション分け対応のシンプルな TODO リスト",
+  "version": "0.2.0",
+  "publisher": "euphmat",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "todo",
+    "task",
+    "checklist",
+    "sidebar"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "sidebarTodo",
+          "title": "TODO",
+          "icon": "$(checklist)"
+        }
+      ]
+    },
+    "views": {
+      "sidebarTodo": [
+        {
+          "type": "webview",
+          "id": "sidebarTodo.view",
+          "name": "TODO",
+          "icon": "$(checklist)"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "sidebarTodo.addSection",
+        "title": "セクションを追加",
+        "category": "TODO",
+        "icon": "$(add)"
+      },
+      {
+        "command": "sidebarTodo.addTask",
+        "title": "タスクを追加",
+        "category": "TODO"
+      },
+      {
+        "command": "sidebarTodo.renameSection",
+        "title": "セクション名を変更",
+        "category": "TODO"
+      },
+      {
+        "command": "sidebarTodo.deleteDoneTasks",
+        "title": "完了済みタスクを削除",
+        "category": "TODO"
+      },
+      {
+        "command": "sidebarTodo.deleteSection",
+        "title": "セクションを削除",
+        "category": "TODO"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "sidebarTodo.addSection",
+          "when": "view == sidebarTodo.view",
+          "group": "navigation"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "sidebarTodo.addTask",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "sidebarTodo.renameSection",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
+          "group": "1_edit@2"
+        },
+        {
+          "command": "sidebarTodo.deleteDoneTasks",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section' && hasDoneTasks",
+          "group": "2_delete@1"
+        },
+        {
+          "command": "sidebarTodo.deleteSection",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
+          "group": "2_delete@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "sidebarTodo.addTask",
+          "when": "false"
+        },
+        {
+          "command": "sidebarTodo.renameSection",
+          "when": "false"
+        },
+        {
+          "command": "sidebarTodo.deleteDoneTasks",
+          "when": "false"
+        },
+        {
+          "command": "sidebarTodo.deleteSection",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "package": "node scripts/package.js"
+  }
+}

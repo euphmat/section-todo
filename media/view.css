@@ -1,0 +1,301 @@
+/* 配色はすべて VS Code のテーマに合わせる。 */
+
+:root {
+  --line: color-mix(in srgb, var(--vscode-foreground) 30%, transparent);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 4px 0 0;
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 18px;
+  user-select: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+/* セクション */
+
+.section {
+  position: relative;
+  padding: 0 8px 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.toggle {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 4px 0;
+  font-weight: 600;
+}
+
+.toggle svg {
+  margin: 1px 0;
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+
+.section:has(.toggle[aria-expanded='false']) > :is(.tasks, .editor) {
+  display: none;
+}
+
+.name,
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  margin: 0 6px;
+  color: var(--vscode-descriptionForeground);
+  font-variant-numeric: tabular-nums;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--vscode-icon-foreground, currentColor);
+}
+
+.icon:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.dots {
+  stroke-width: 2;
+}
+
+/* タスク */
+
+.tasks {
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.task {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding: 2px 0 2px 2px;
+  border-radius: 4px;
+}
+
+.task:hover {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.done {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 3px 8px 3px 0;
+  border: 1px solid var(--vscode-checkbox-border, var(--vscode-foreground));
+  border-radius: 3px;
+  background: var(--vscode-checkbox-background);
+  appearance: none;
+  cursor: pointer;
+}
+
+.done:checked::before {
+  width: 12px;
+  height: 12px;
+  background: var(--vscode-checkbox-foreground, currentColor);
+  clip-path: polygon(14% 47%, 5% 57%, 37% 88%, 95% 22%, 85% 13%, 36% 69%);
+  content: '';
+}
+
+.title {
+  flex: 1;
+  padding: 2px 0;
+  cursor: text;
+}
+
+.done:checked ~ .title {
+  color: var(--vscode-disabledForeground);
+  text-decoration: line-through;
+}
+
+.delete {
+  opacity: 0;
+}
+
+.task:hover .delete,
+.task:has(:focus-visible) .delete {
+  opacity: 1;
+}
+
+/* 入力欄 */
+
+.editor {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 2px 5px;
+  border: 1px solid var(--vscode-input-border, var(--line));
+  border-radius: 2px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font: inherit;
+}
+
+.editor:focus {
+  border-color: var(--vscode-focusBorder);
+  outline: none;
+}
+
+.editor::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+
+.section > .editor {
+  width: calc(100% - 20px);
+  margin: 4px 0 0 20px;
+}
+
+#list > .editor {
+  width: calc(100% - 16px);
+  margin: 0 8px 14px;
+}
+
+/* ドラッグ＆ドロップ */
+
+.dragging {
+  opacity: 0.5;
+}
+
+.drop-before::after,
+.drop-after::after {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--vscode-focusBorder);
+  content: '';
+  pointer-events: none;
+}
+
+.drop-before::after {
+  top: -1px;
+}
+
+.drop-after::after {
+  bottom: -1px;
+}
+
+.drop-into .header {
+  background: var(--vscode-list-dropBackground);
+}
+
+/* 案内と通知 */
+
+.notice {
+  padding: 8px 16px;
+}
+
+.notice p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.primary {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 2px;
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+  text-align: center;
+}
+
+.primary:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+#undo {
+  position: sticky;
+  bottom: 0;
+}
+
+#undo:has(#undo-button:not([hidden])) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--vscode-widget-border, var(--line));
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editorWidget-foreground);
+}
+
+#undo-label {
+  flex: 1;
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+#undo-button {
+  flex: none;
+  color: var(--vscode-textLink-foreground);
+}
+
+#undo-button:hover {
+  text-decoration: underline;
+}

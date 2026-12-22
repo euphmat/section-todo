@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src {{cspSource}}; script-src 'nonce-{{nonce}}'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="{{styleUri}}" />
+    <title>TODO</title>
+  </head>
+  <body data-vscode-context='{"preventDefaultContextMenuItems":true}'>
+    <div id="error" class="notice" role="alert" hidden>
+      <p id="error-text"></p>
+      <button id="open-file" class="primary" type="button">データファイルを開く</button>
+    </div>
+
+    <div id="empty" class="notice" hidden>
+      <p>セクションがまだありません。</p>
+      <button id="add-first-section" class="primary" type="button">セクションを追加</button>
+    </div>
+
+    <main id="list"></main>
+
+    <div id="undo" role="status">
+      <span id="undo-label"></span>
+      <button id="undo-button" type="button">元に戻す</button>
+    </div>
+
+    <template id="section-template">
+      <section class="section">
+        <div class="header" draggable="true">
+          <button class="toggle" type="button">
+            <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+            <span class="name"></span>
+          </button>
+          <span class="count"></span>
+          <button class="icon add-task" type="button" title="タスクを追加" aria-label="タスクを追加">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+          </button>
+          <button class="icon menu" type="button" title="その他の操作" aria-label="その他の操作" aria-haspopup="menu">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="dots" d="M3.5 8h0M8 8h0M12.5 8h0" /></svg>
+          </button>
+        </div>
+        <ul class="tasks"></ul>
+      </section>
+    </template>
+
+    <template id="task-template">
+      <li class="task" draggable="true">
+        <input class="done" type="checkbox" />
+        <button class="title" type="button"></button>
+        <button class="icon delete" type="button" title="タスクを削除" aria-label="タスクを削除">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 8.5h6.6l.7-8.5M6.7 7v3.5M9.3 7v3.5" />
+          </svg>
+        </button>
+      </li>
+    </template>
+
+    <script nonce="{{nonce}}" src="{{scriptUri}}"></script>
+  </body>
+</html>
