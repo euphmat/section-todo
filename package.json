@@ -1,10 +1,19 @@
 {
   "name": "section-todo",
   "displayName": "Section TODO",
-  "description": "サイドバーに表示する、セクション分け対応のシンプルな TODO リスト",
-  "version": "0.2.0",
+  "description": "A simple TODO list in your sidebar, organized into sections.",
+  "version": "0.3.0",
   "publisher": "euphmat",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://github.com/euphmat/section-todo#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/euphmat/section-todo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/euphmat/section-todo/issues"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -52,28 +61,28 @@
     "commands": [
       {
         "command": "sidebarTodo.addSection",
-        "title": "セクションを追加",
+        "title": "Add Section",
         "category": "TODO",
         "icon": "$(add)"
       },
       {
         "command": "sidebarTodo.addTask",
-        "title": "タスクを追加",
+        "title": "Add Task",
         "category": "TODO"
       },
       {
         "command": "sidebarTodo.renameSection",
-        "title": "セクション名を変更",
+        "title": "Rename Section",
         "category": "TODO"
       },
       {
         "command": "sidebarTodo.deleteDoneTasks",
-        "title": "完了済みタスクを削除",
+        "title": "Delete Completed Tasks",
         "category": "TODO"
       },
       {
         "command": "sidebarTodo.deleteSection",
-        "title": "セクションを削除",
+        "title": "Delete Section",
         "category": "TODO"
       }
     ],

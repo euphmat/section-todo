@@ -39,7 +39,7 @@ const actions = {
     const index = sections.indexOf(section);
     sections.splice(index, 1);
     return {
-      label: `「${section.name}」を削除しました`,
+      label: `Deleted "${section.name}"`,
       restore: (current) => void current.splice(index, 0, section),
     };
   },
@@ -70,14 +70,14 @@ const actions = {
 
   deleteTask(sections, { id }) {
     const { section, task } = findTask(sections, id);
-    return removeTasks(section, [task], `「${task.title}」を削除しました`);
+    return removeTasks(section, [task], `Deleted "${task.title}"`);
   },
 
   deleteDoneTasks(sections, { id }) {
     const section = findSection(sections, id);
     const done = section.tasks.filter((task) => task.done);
     if (done.length === 0) return;
-    return removeTasks(section, done, `完了済みタスク ${done.length} 件を削除しました`);
+    return removeTasks(section, done, `Deleted ${done.length} completed ${done.length === 1 ? 'task' : 'tasks'}`);
   },
 };
 
@@ -102,7 +102,7 @@ function insertBefore(items, item, beforeId) {
 
 function findSection(sections, id) {
   const section = sections.find((s) => s.id === id);
-  if (!section) throw new Error('対象のセクションは既に削除されています。');
+  if (!section) throw new Error('This section has already been deleted.');
   return section;
 }
 
@@ -111,13 +111,13 @@ function findTask(sections, id) {
     const task = section.tasks.find((t) => t.id === id);
     if (task) return { section, task };
   }
-  throw new Error('対象のタスクは既に削除されています。');
+  throw new Error('This task has already been deleted.');
 }
 
 /** 入力された文字列を、保存できる 1 行の文字列に整える。 */
 function toText(value) {
   const text = typeof value === 'string' ? value.replace(/[\r\n]+/g, ' ').trim() : '';
-  if (!text) throw new Error('文字を入力してください。');
+  if (!text) throw new Error('Enter some text.');
   return text;
 }
 

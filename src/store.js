@@ -90,14 +90,14 @@ function parse(raw) {
   try {
     data = JSON.parse(raw);
   } catch {
-    throw new Error('データファイルを JSON として読み取れません。');
+    throw new Error('The data file is not valid JSON.');
   }
   if (data?.version !== FORMAT_VERSION || !isListOf(data.sections, isSection)) {
-    throw new Error('データファイルの形式が正しくありません。');
+    throw new Error('The data file is not in the expected format.');
   }
   const ids = data.sections.flatMap(({ id, tasks }) => [id, ...tasks.map((task) => task.id)]);
   if (new Set(ids).size !== ids.length) {
-    throw new Error('データファイル内の ID が重複しています。');
+    throw new Error('The data file contains duplicate IDs.');
   }
   return data.sections;
 }

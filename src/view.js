@@ -139,7 +139,7 @@ class TodoView {
     try {
       return await this.#store.update(change);
     } catch (error) {
-      vscode.window.showErrorMessage(`TODO を更新できませんでした。${error.message}`);
+      vscode.window.showErrorMessage(`Could not update the TODO list. ${error.message}`);
     }
   }
 

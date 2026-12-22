@@ -94,7 +94,7 @@ function updateSection(element, { id, name, collapsed, tasks }) {
   element.querySelector('.toggle').setAttribute('aria-expanded', String(!collapsed));
   const count = element.querySelector('.count');
   count.textContent = `${done}/${tasks.length}`;
-  count.title = `${tasks.length} 件中 ${done} 件完了`;
+  count.title = `${done} of ${tasks.length} completed`;
   // 右クリックメニューの表示条件と、実行時の対象として VS Code へ渡される。
   element.querySelector('.header').dataset.vscodeContext = JSON.stringify({
     webviewSection: 'section',
@@ -110,7 +110,7 @@ function updateTask(element, { title, done }) {
   checkbox.setAttribute('aria-label', title);
   const button = element.querySelector('.title');
   button.textContent = title;
-  button.title = 'クリックして編集';
+  button.title = 'Click to edit';
 }
 
 const find = (selector, id) => [...list.querySelectorAll(selector)].find((element) => element.dataset.id === id);
@@ -129,20 +129,20 @@ const idOf = (element, selector) => element.closest(selector).dataset.id;
  */
 const editors = {
   addSection: {
-    label: 'セクション名',
+    label: 'Section name',
     anchor: () => list.lastElementChild,
     submit: (_, name) => send('addSection', { name }),
     // 続けてタスクを追加できるよう、作成されたセクションの「＋」へ移す。
     focusAfterSubmit: () => list.querySelector('.section:last-of-type .add-task'),
   },
   renameSection: {
-    label: 'セクション名',
+    label: 'Section name',
     replaces: true,
     anchor: (id) => find('.section', id)?.querySelector('.toggle'),
     submit: (id, name) => send('renameSection', { id, name }),
   },
   addTask: {
-    label: 'タスクを追加',
+    label: 'Add a task',
     repeats: true,
     anchor: (id) => find('.section', id)?.querySelector('.tasks'),
     returnFocus: (id) => find('.section', id)?.querySelector('.add-task'),
@@ -153,7 +153,7 @@ const editors = {
     },
   },
   editTask: {
-    label: 'タスクの内容',
+    label: 'Task',
     replaces: true,
     anchor: (id) => find('.task', id)?.querySelector('.title'),
     submit: (id, title) => send('editTask', { id, title }),

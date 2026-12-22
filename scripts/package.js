@@ -10,7 +10,7 @@ const { createHash } = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..');
 /** .vsix に含めるファイルとフォルダー。 */
-const CONTENTS = ['package.json', 'README.md', 'LICENSE.txt', 'src', 'media'];
+const CONTENTS = ['package.json', 'README.md', 'LICENSE.txt', 'images/icon.png', 'src', 'media'];
 const CONTENT_TYPES = {
   '.vsixmanifest': 'text/xml',
   '.json': 'application/json',
@@ -19,6 +19,7 @@ const CONTENT_TYPES = {
   '.js': 'application/javascript',
   '.html': 'text/html',
   '.css': 'text/css',
+  '.png': 'image/png',
 };
 
 function main() {
@@ -51,6 +52,7 @@ function listFiles(relative) {
 
 function vsixManifest(manifest) {
   const { name, version, publisher, displayName, description, categories, keywords, engines, extensionKind } = manifest;
+  const { icon, homepage, repository, bugs } = manifest;
   return `<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
@@ -66,8 +68,14 @@ function vsixManifest(manifest) {
       <Property Id="Microsoft.VisualStudio.Code.ExecutesCode" Value="true" />
       <Property Id="Microsoft.VisualStudio.Services.GitHubFlavoredMarkdown" Value="true" />
       <Property Id="Microsoft.VisualStudio.Services.Content.Pricing" Value="Free" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="${xml(repository.url)}" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Getstarted" Value="${xml(repository.url)}" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.GitHub" Value="${xml(repository.url)}" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Support" Value="${xml(bugs.url)}" />
+      <Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="${xml(homepage)}" />
     </Properties>
     <License>extension/LICENSE.txt</License>
+    <Icon>extension/${xml(icon)}</Icon>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code" />
@@ -77,6 +85,7 @@ function vsixManifest(manifest) {
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${xml(icon)}" Addressable="true" />
   </Assets>
 </PackageManifest>
 `;

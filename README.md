@@ -1,98 +1,105 @@
-# Section TODO
+<p align="center">
+  <img src="https://raw.githubusercontent.com/euphmat/section-todo/HEAD/images/logo.png" alt="Section TODO: a tidy TODO list for your VS Code sidebar" width="600">
+</p>
 
-VS Code のサイドバーに表示する、シンプルな TODO リストです。タスクを、折りたたみ可能なセクションに分けて管理します。
+Section TODO is a simple TODO list that lives in the VS Code sidebar. Group your tasks into collapsible sections and keep them one click away while you work.
 
-## インストール
+![Adding tasks, checking them off, creating a section, dragging a task to another section, and undoing a delete](https://raw.githubusercontent.com/euphmat/section-todo/HEAD/images/demo.gif)
 
-VS Code 1.85 以降が必要です。
+## Installation
 
-1. 拡張機能ビュー（Ctrl+Shift+X、macOS は Cmd+Shift+X）を開きます。
-2. 「Section TODO」を検索し、公開者が euphmat のものを選択します。
-3. 「インストール」を選択します。
+Requires VS Code 1.85 or later.
 
-コマンドラインからもインストールできます。
+1. Open the Extensions view (Ctrl+Shift+X, or Cmd+Shift+X on macOS).
+2. Search for "Section TODO" and select the one published by euphmat.
+3. Select "Install".
+
+You can also install it from the command line.
 
 ```bash
 code --install-extension euphmat.section-todo
 ```
 
-拡張機能を更新しても、登録済みのタスクは引き継がれます。
+Your tasks are kept when the extension is updated.
 
-## 使い方
+## Usage
 
-画面左端のアクティビティバーで、チェックリストのアイコンを選択すると表示されます。
+Select the checklist icon in the Activity Bar to open the list.
 
-### セクション
+### Sections
 
-- 追加：ビュー上部の「＋」を選択し、名前を入力して Enter を押します。
-- 折りたたみ：セクション名をクリックします。
-- 名前の変更、完了済みタスクの一括削除、セクションの削除：セクション右側の「…」、または右クリックから選択します。
+- Add: select "+" at the top of the view, type a name, and press Enter.
+- Collapse or expand: click the section name.
+- Rename, delete completed tasks, or delete the section: select "…" on the right of the section, or right-click it.
 
-セクション名の右側には「完了数/全体数」を表示します。
+The numbers next to a section name show completed tasks out of the total.
 
-### タスク
+### Tasks
 
-- 追加：セクション右側の「＋」を選択し、内容を入力して Enter を押します。続けて入力でき、Esc で終了します。
-- 完了・未完了の切り替え：チェックボックスを選択します。
-- 編集：タスクの文字をクリックし、書き換えて Enter を押します。Esc で取り消します。
-- 削除：タスク右側のごみ箱アイコンを選択します。
+- Add: select "+" on the right of the section, type the task, and press Enter. You can keep adding tasks; press Esc to finish.
+- Complete or reopen: select the checkbox.
+- Edit: click the task text, change it, and press Enter. Press Esc to cancel.
+- Delete: select the trash icon on the right of the task.
 
-### 削除の取り消し
+### Undo a delete
 
-削除後の 10 秒間は、画面下部に表示される「元に戻す」で取り消せます。
+For 10 seconds after deleting something, you can restore it by selecting "Undo" at the bottom of the view.
 
-### 並べ替え
+### Reorder
 
-タスクやセクションをドラッグ＆ドロップします。タスクは別のセクションへも移動できます。キーボードでは、対象を選択して Alt+↑／Alt+↓（macOS は Option+↑／Option+↓）を押します。
+Drag and drop tasks or sections. Tasks can also be moved to another section. To use the keyboard, select an item and press Alt+Up or Alt+Down (Option+Up or Option+Down on macOS).
 
-## データの保存
+## Where your data is stored
 
-タスクは PC 内の `todo.json` に保存され、どのフォルダーを開いていても同じリストが表示されます。複数のウィンドウを開いている場合は、変更が他のウィンドウにも反映されます。
+Tasks are saved in a `todo.json` file on your computer, and the same list is shown whichever folder you have open. If you have several windows open, changes appear in all of them.
 
-標準的な構成での保存先は次のとおりです。
+On a standard setup, the file is in the following folder.
 
-- Windows：`%APPDATA%\Code\User\globalStorage\euphmat.section-todo\`
-- macOS：`~/Library/Application Support/Code/User/globalStorage/euphmat.section-todo/`
-- Linux：`~/.config/Code/User/globalStorage/euphmat.section-todo/`
+- Windows: `%APPDATA%\Code\User\globalStorage\euphmat.section-todo\`
+- macOS: `~/Library/Application Support/Code/User/globalStorage/euphmat.section-todo/`
+- Linux: `~/.config/Code/User/globalStorage/euphmat.section-todo/`
 
-ファイルを読み取れない場合は、画面にエラーを表示します。内容が失われないよう、上書きは行いません。
+If the file cannot be read, an error is shown in the view. The file is never overwritten in that case, so its contents are not lost.
 
-保存内容は暗号化されません。パスワードなどの機密情報は登録しないでください。
+The file is not encrypted. Do not store passwords or other confidential information in your tasks.
 
-## セキュリティ
+## Security
 
-- 外部ライブラリを使用していません。実行時・開発時ともに、npm パッケージへの依存はありません。
-- 外部との通信と、外部コマンドの実行は行いません。
-- 読み書きするのは上記の保存先のみです。開いているフォルダーのファイルにはアクセスしません。
-- 画面では、同梱したスクリプトとスタイルシート以外の読み込みを、Content Security Policy（CSP）で禁止しています。
-- 入力された内容は常に文字として扱い、HTML として解釈しません。
+- No third-party libraries. The extension has no npm dependencies, either at runtime or for development.
+- No network access, and no external commands are run.
+- Only the folder above is read and written. Files in the folder you have open are never accessed.
+- A Content Security Policy (CSP) blocks the view from loading anything other than the bundled script and style sheet.
+- Whatever you type is always treated as text, never as HTML.
 
-## 開発
+## Development
 
-ビルドと `npm install` は不要です。Node.js 20 以降で、次のコマンドを実行できます。
+There is no build step and no need to run `npm install`. With Node.js 20 or later, you can run the following commands.
 
-テストを実行します。
+Run the tests.
 
 ```bash
 npm test
 ```
 
-`dist` フォルダーに `.vsix` ファイルを作成します。
+Create a `.vsix` file in the `dist` folder.
 
 ```bash
 npm run package
 ```
 
-ファイル構成は次のとおりです。
+The project is organized as follows.
 
-- `src/extension.js`：起動処理とコマンドの登録
-- `src/view.js`：画面の管理、画面とデータの橋渡し
-- `src/actions.js`：セクションとタスクに対する操作
-- `src/store.js`：ファイルへの保存と読み込み
-- `media/`：画面の HTML・CSS・スクリプト
-- `scripts/package.js`：`.vsix` ファイルの作成
-- `test/`：自動テスト
+- `src/extension.js`: activation and command registration
+- `src/view.js`: manages the view and connects it to the data
+- `src/actions.js`: operations on sections and tasks
+- `src/store.js`: saving to and loading from the file
+- `media/`: HTML, CSS, and script for the view
+- `images/`: icon, logo, and demo animation
+- `scripts/package.js`: creates the `.vsix` file
+- `test/`: automated tests
 
-## ライセンス
+Bug reports and suggestions are welcome on [GitHub Issues](https://github.com/euphmat/section-todo/issues).
 
-MIT License で提供します。詳細は `LICENSE.txt` を参照してください。
+## License
+
+Released under the MIT License. See [LICENSE.txt](https://github.com/euphmat/section-todo/blob/HEAD/LICENSE.txt) for details.

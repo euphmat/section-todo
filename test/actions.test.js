@@ -101,11 +101,11 @@ test('完了済みタスクがなければ何もしない', () => {
 test('不正な入力や、存在しない対象はエラーとする', () => {
   const sections = build({ A: ['1'] });
   for (const title of ['', '  ', undefined, 1, {}]) {
-    assert.throws(() => actions.addTask(sections, { sectionId: 'A', title }), /入力してください/);
+    assert.throws(() => actions.addTask(sections, { sectionId: 'A', title }), /Enter some text/);
   }
-  assert.throws(() => actions.editTask(sections, { id: 'x', title: 'a' }), /既に削除/);
-  assert.throws(() => actions.addTask(sections, { sectionId: 'x', title: 'a' }), /既に削除/);
-  assert.throws(() => actions.moveTask(sections, { id: '1', sectionId: 'x' }), /既に削除/);
+  assert.throws(() => actions.editTask(sections, { id: 'x', title: 'a' }), /already been deleted/);
+  assert.throws(() => actions.addTask(sections, { sectionId: 'x', title: 'a' }), /already been deleted/);
+  assert.throws(() => actions.moveTask(sections, { id: '1', sectionId: 'x' }), /already been deleted/);
   assert.deepEqual(outline(sections), { A: ['1'] });
 });
 

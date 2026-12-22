@@ -79,8 +79,8 @@ for (const [label, content] of [
 ]) {
   test(`${label}ファイルは読み込まず、上書きもしない`, async () => {
     await writeFile(content);
-    await assert.rejects(store.load(), /データファイル/);
-    await assert.rejects(store.update(add('B')), /データファイル/);
+    await assert.rejects(store.load(), /data file/);
+    await assert.rejects(store.update(add('B')), /data file/);
     assert.equal(await fs.readFile(file, 'utf8'), content);
   });
 }
