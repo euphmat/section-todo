@@ -1,6 +1,7 @@
 'use strict';
 
 const vscode = require('vscode');
+const { NAMESPACE } = require('./settings');
 const { TodoStore } = require('./store');
 const { TodoView } = require('./view');
 
@@ -22,8 +23,12 @@ async function activate(context) {
   // セクションのメニューから実行した場合、対象の ID は画面側の data-vscode-context から渡される。
   const commands = {
     addSection: () => view.openEditor({ kind: 'addSection' }),
+    toggleAll: () => view.run('toggleAll', {}),
+    openSettings: () => vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`),
     addTask: ({ sectionId }) => view.openEditor({ kind: 'addTask', id: sectionId }),
     renameSection: ({ sectionId }) => view.openEditor({ kind: 'renameSection', id: sectionId }),
+    styleSection: ({ sectionId }) => view.openEditor({ kind: 'styleSection', id: sectionId }),
+    copySection: ({ sectionId }) => view.copySection(sectionId),
     deleteDoneTasks: ({ sectionId }) => view.run('deleteDoneTasks', { id: sectionId }),
     deleteSection: ({ sectionId }) => view.run('deleteSection', { id: sectionId }),
   };
@@ -34,6 +39,9 @@ async function activate(context) {
     watcher.onDidCreate(reload),
     watcher.onDidChange(reload),
     watcher.onDidDelete(reload),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration(NAMESPACE)) view.refresh();
+    }),
     vscode.window.registerWebviewViewProvider(TodoView.id, view),
     ...Object.entries(commands).map(([name, handler]) =>
       vscode.commands.registerCommand(`sidebarTodo.${name}`, handler)

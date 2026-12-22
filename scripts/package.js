@@ -10,7 +10,7 @@ const { createHash } = require('node:crypto');
 
 const ROOT = path.join(__dirname, '..');
 /** .vsix に含めるファイルとフォルダー。 */
-const CONTENTS = ['package.json', 'README.md', 'LICENSE.txt', 'images/icon.png', 'src', 'media'];
+const CONTENTS = ['package.json', 'README.md', 'CHANGELOG.md', 'LICENSE.txt', 'images/icon.png', 'src', 'media'];
 const CONTENT_TYPES = {
   '.vsixmanifest': 'text/xml',
   '.json': 'application/json',
@@ -84,6 +84,7 @@ function vsixManifest(manifest) {
   <Assets>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Changelog" Path="extension/CHANGELOG.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${xml(icon)}" Addressable="true" />
   </Assets>

@@ -21,6 +21,10 @@ let seq = 0;
 let editor;
 /** 次に表示を更新した後で、フォーカスを移す要素を返す関数。 */
 let focusAfterRender;
+/** 前回の画面から引き継ぐ内容。ビューが非表示になると画面は破棄されるため、保存しておく。 */
+const saved = vscode.getState() ?? {};
+/** 完了済みタスクを表示しているセクションの ID。 */
+const revealed = new Set(saved.revealed);
 
 function send(type, params) {
   vscode.postMessage({ type, seq: ++seq, ...params });
@@ -32,11 +36,13 @@ window.addEventListener('message', ({ data }) => {
   // 送信済みの操作が反映される前の古いデータで、表示が一瞬戻ることを防ぐ。
   if (data.seq >= seq) {
     const isFirst = !state;
+    trackCompletion(state?.sections, data);
     state = data;
     render();
     if (isFirst) restoreDraft();
   }
-  if (data.editor) openEditor(data.editor.kind, data.editor.id);
+  if (data.editor?.kind === 'styleSection') openPicker(data.editor.id);
+  else if (data.editor) openEditor(data.editor.kind, data.editor.id);
 });
 
 function render() {
@@ -53,6 +59,7 @@ function render() {
   syncChildren(list, '.section', sections, 'section-template', updateSection);
 
   if (editor && !editor.input.isConnected) forgetEditor();
+  updatePicker();
   if (focusAfterRender) {
     focusAfterRender()?.focus();
     focusAfterRender = undefined;
@@ -87,7 +94,7 @@ function instantiate(templateId, id) {
   return element;
 }
 
-function updateSection(element, { id, name, collapsed, tasks }) {
+function updateSection(element, { id, name, collapsed, color, icon, tasks }) {
   const done = tasks.filter((task) => task.done).length;
   element.setAttribute('aria-label', name);
   element.querySelector('.name').textContent = name;
@@ -95,22 +102,114 @@ function updateSection(element, { id, name, collapsed, tasks }) {
   const count = element.querySelector('.count');
   count.textContent = `${done}/${tasks.length}`;
   count.title = `${done} of ${tasks.length} completed`;
+  updateTile(element, color, icon);
+  element.style.setProperty('--progress', String(tasks.length ? done / tasks.length : 0));
   // 右クリックメニューの表示条件と、実行時の対象として VS Code へ渡される。
   element.querySelector('.header').dataset.vscodeContext = JSON.stringify({
     webviewSection: 'section',
     sectionId: id,
     hasDoneTasks: done > 0,
   });
-  syncChildren(element.querySelector('.tasks'), '.task', tasks, 'task-template', updateTask);
+  syncChildren(element.querySelector('.tasks'), '.task', tasks, 'task-template', (child, task) =>
+    updateTask(child, task, isHidden(id, task))
+  );
+  updateCompleted(element.querySelector('.completed'), id, tasks);
 }
 
-function updateTask(element, { title, done }) {
+/** セクションの色とアイコンを反映する。色のみの場合は丸印を表示する。 */
+function updateTile(element, color, icon) {
+  const known = icon && $(`icon-${icon}`);
+  const tile = element.querySelector('.tile');
+  if (color) element.dataset.color = color;
+  else delete element.dataset.color;
+  tile.hidden = !color && !known;
+  tile.classList.toggle('dot', !known);
+  if (known) tile.querySelector('use').setAttribute('href', `#icon-${icon}`);
+}
+
+function updateTask(element, { title, done }, hidden) {
+  element.hidden = hidden;
   const checkbox = element.querySelector('.done');
   checkbox.checked = done;
   checkbox.setAttribute('aria-label', title);
   const button = element.querySelector('.title');
   button.textContent = title;
   button.title = 'Click to edit';
+}
+
+// ---- 完了済みタスクの非表示 ----
+
+/** 完了した直後で、まだ表示しているタスク。ID と、非表示にするためのタイマーの対応。 */
+const hideTimers = new Map();
+const LEAVE_MS = 200;
+
+const isWaiting = ({ done, id }) => done && !hideTimers.has(id);
+const isHidden = (sectionId, task) => state.settings.autoHide && isWaiting(task) && !revealed.has(sectionId);
+
+/** 新しく完了したタスクを見つけ、一定時間の経過後に非表示にする。 */
+function trackCompletion(previous = [], { sections, settings }) {
+  const before = new Map(previous.flatMap(({ tasks }) => tasks).map(({ id, done }) => [id, done]));
+  const completed = new Set(sections.flatMap(({ tasks }) => tasks).filter(({ done }) => done).map(({ id }) => id));
+  for (const id of hideTimers.keys()) if (!settings.autoHide || !completed.has(id)) cancelHide(id);
+  if (!settings.autoHide) return;
+  for (const id of completed) if (before.get(id) === false) hideTimers.set(id, setTimeout(hide, settings.hideDelay, id));
+}
+
+function cancelHide(id) {
+  clearTimeout(hideTimers.get(id));
+  hideTimers.delete(id);
+  find('.task', id)?.classList.remove('leaving');
+}
+
+function hide(id) {
+  const element = find('.task', id);
+  if (element && (element.contains(editor?.input) || dragged)) {
+    // 編集中やドラッグ中に表示が変わることを防ぐため、終わるまで待つ。
+    hideTimers.set(id, setTimeout(hide, 500, id));
+  } else if (element && !revealed.has(idOf(element, '.section'))) {
+    element.classList.add('leaving');
+    hideTimers.set(id, setTimeout(finishHide, LEAVE_MS, id, element));
+  } else {
+    finishHide(id, element);
+  }
+}
+
+function finishHide(id, element) {
+  if (element?.contains(document.activeElement)) {
+    const next = visibleNeighbor(element);
+    const section = element.closest('.section');
+    focusAfterRender = () => next?.querySelector('.done') ?? section.querySelector('.completed');
+  }
+  cancelHide(id);
+  // 送信済みの操作がある場合は、結果を受け取った時点で更新される。
+  if (state.seq >= seq) render();
+}
+
+/** 非表示の要素を除き、次の要素を返す。なければ前の要素を返す。 */
+function visibleNeighbor(element) {
+  return visibleSibling(element, 'nextElementSibling') ?? visibleSibling(element, 'previousElementSibling');
+}
+
+function visibleSibling(element, direction) {
+  let sibling = element[direction];
+  while (sibling?.hidden) sibling = sibling[direction];
+  return sibling;
+}
+
+/** 非表示にした件数を示し、選択すると再表示するボタン。 */
+function updateCompleted(button, sectionId, tasks) {
+  const count = state.settings.autoHide ? tasks.filter(isWaiting).length : 0;
+  const isRevealed = revealed.has(sectionId);
+  button.hidden = count === 0;
+  button.setAttribute('aria-expanded', String(isRevealed));
+  const label = isRevealed ? 'Hide completed' : `Show ${count} completed`;
+  button.textContent = count === tasks.length ? `All done! ${label}` : label;
+}
+
+function toggleRevealed(id) {
+  if (!revealed.delete(id)) revealed.add(id);
+  persist();
+  render();
 }
 
 const find = (selector, id) => [...list.querySelectorAll(selector)].find((element) => element.dataset.id === id);
@@ -144,7 +243,8 @@ const editors = {
   addTask: {
     label: 'Add a task',
     repeats: true,
-    anchor: (id) => find('.section', id)?.querySelector('.tasks'),
+    // 先頭に追加する設定の場合は、入力欄も先頭に表示する。
+    anchor: (id) => find('.section', id)?.querySelector(state.settings.addToTop ? '.header' : '.tasks'),
     returnFocus: (id) => find('.section', id)?.querySelector('.add-task'),
     submit: (sectionId, title) => send('addTask', { sectionId, title }),
     focusAfterSubmit() {
@@ -163,6 +263,7 @@ const editors = {
 /** draft を指定した場合は、入力途中の内容を復元し、フォーカスは移さない。 */
 function openEditor(kind, id, draft) {
   closeEditor({ save: true });
+  closePicker();
   const { label, replaces, anchor: findAnchor } = editors[kind];
   const anchor = findAnchor(id);
   if (state.error || (!anchor && kind !== 'addSection')) return;
@@ -188,8 +289,8 @@ function openEditor(kind, id, draft) {
   if (kind === 'addTask') setCollapsed(id, false);
 
   input.addEventListener('keydown', onEditorKeydown);
-  input.addEventListener('input', saveDraft);
-  saveDraft();
+  input.addEventListener('input', persist);
+  persist();
   if (draft === undefined) {
     input.focus();
     input.select();
@@ -208,7 +309,7 @@ function onEditorKeydown(event) {
     if (repeats && editor.input.value.trim()) {
       submitEditor();
       editor.input.value = '';
-      saveDraft();
+      persist();
     } else {
       closeEditor({ save: true, returnFocus: true });
     }
@@ -227,6 +328,7 @@ window.addEventListener(
   'click',
   ({ target }) => {
     if (target !== editor?.input) closeEditor({ save: true });
+    if (!target.closest('.picker, .tile')) closePicker();
   },
   true
 );
@@ -253,17 +355,93 @@ function closeEditor({ save, returnFocus = false }) {
 
 function forgetEditor() {
   editor = undefined;
-  vscode.setState(undefined);
+  persist();
 }
 
-/** ビューが非表示になると画面は破棄されるため、入力途中の内容を保存しておく。 */
-function saveDraft() {
-  vscode.setState({ kind: editor.kind, id: editor.id, value: editor.input.value });
+/** 入力途中の内容と、完了済みタスクを表示しているセクションを保存する。 */
+function persist() {
+  const draft = editor && { kind: editor.kind, id: editor.id, value: editor.input.value };
+  vscode.setState({ draft, revealed: [...revealed] });
 }
 
 function restoreDraft() {
-  const draft = vscode.getState();
+  const { draft } = saved;
   if (draft) openEditor(draft.kind, draft.id, draft.value);
+}
+
+// ---- 色とアイコンの選択 ----
+
+/** 開いている選択欄。 */
+let picker;
+
+function openPicker(id) {
+  closeEditor({ save: true });
+  closePicker();
+  const header = find('.section', id)?.querySelector('.header');
+  if (!header) return;
+  picker = $('picker-template').content.firstElementChild.cloneNode(true);
+  for (const { id: symbolId } of document.querySelectorAll('#icons symbol')) {
+    picker.querySelector('.glyphs').append(createIconButton(symbolId.replace('icon-', '')));
+  }
+  picker.addEventListener('click', onPickerClick);
+  picker.addEventListener('keydown', onPickerKeydown);
+  header.after(picker);
+  updatePicker();
+  picker.querySelector('[aria-pressed="true"]').focus();
+  picker.scrollIntoView({ block: 'nearest' });
+}
+
+function createIconButton(name) {
+  const button = document.createElement('button');
+  const label = name[0].toUpperCase() + name.slice(1);
+  button.type = 'button';
+  button.dataset.icon = name;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  // 見出しのアイコンと同じ構造の要素を複製し、図形のみを差し替える。
+  const svg = $('section-template').content.querySelector('.tile svg').cloneNode(true);
+  svg.querySelector('use').setAttribute('href', `#icon-${name}`);
+  button.append(svg);
+  return button;
+}
+
+/** 現在の設定を、選択欄に反映する。 */
+function updatePicker() {
+  if (!picker?.isConnected) {
+    picker = undefined;
+    return;
+  }
+  const { color = '', icon = '' } = state.sections.find(({ id }) => id === idOf(picker, '.section'));
+  for (const button of picker.querySelectorAll('[data-color]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === color));
+  }
+  for (const button of picker.querySelectorAll('[data-icon]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.icon === icon));
+  }
+}
+
+function onPickerClick({ target }) {
+  const button = target.closest('button');
+  if (!button) return;
+  const id = idOf(picker, '.section');
+  const { color, icon } = button.dataset;
+  if (color !== undefined) send('styleSection', { id, color: color || null });
+  else if (icon !== undefined) send('styleSection', { id, icon: icon || null });
+  else closePicker({ returnFocus: true });
+}
+
+function onPickerKeydown(event) {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  closePicker({ returnFocus: true });
+}
+
+function closePicker({ returnFocus = false } = {}) {
+  if (!picker) return;
+  const toggle = picker.closest('.section')?.querySelector('.toggle');
+  picker.remove();
+  picker = undefined;
+  if (returnFocus) toggle?.focus();
 }
 
 // ---- 操作 ----
@@ -280,6 +458,7 @@ function setCollapsed(id, collapsed) {
 const clickHandlers = {
   toggle: (button) => setCollapsed(idOf(button, '.section'), button.getAttribute('aria-expanded') === 'true'),
   'add-task': (button) => openEditor('addTask', idOf(button, '.section')),
+  completed: (button) => toggleRevealed(idOf(button, '.section')),
   menu(button) {
     // VS Code 標準の右クリックメニューを、ボタンの直下に表示する。
     const { left, bottom } = button.getBoundingClientRect();
@@ -288,13 +467,21 @@ const clickHandlers = {
   title: (button) => openEditor('editTask', idOf(button, '.task')),
   delete(button) {
     const task = button.closest('.task');
-    const neighbor = task.nextElementSibling ?? task.previousElementSibling;
+    const neighbor = visibleNeighbor(task);
     (neighbor?.querySelector('.title') ?? task.closest('.section').querySelector('.add-task')).focus();
     send('deleteTask', { id: task.dataset.id });
   },
 };
 
 list.addEventListener('click', (event) => {
+  // 見出しのアイコンは折りたたみのボタン内にあるため、先に判定する。
+  const tile = event.target.closest('.tile');
+  if (tile) {
+    const id = idOf(tile, '.section');
+    if (picker && idOf(picker, '.section') === id) closePicker();
+    else openPicker(id);
+    return;
+  }
   const button = event.target.closest('button');
   const handler = Object.keys(clickHandlers).find((name) => button?.classList.contains(name));
   if (handler) clickHandlers[handler](button);
@@ -328,7 +515,7 @@ list.addEventListener('keydown', (event) => {
   if (!event.altKey || !(isUp || event.key === 'ArrowDown') || event.target === editor?.input) return;
   event.preventDefault();
   const element = event.target.closest('.task') ?? event.target.closest('.section');
-  const neighbor = isUp ? element.previousElementSibling : element.nextElementSibling;
+  const neighbor = visibleSibling(element, isUp ? 'previousElementSibling' : 'nextElementSibling');
   if (neighbor) move(element, neighbor, isUp ? 'before' : 'after');
 });
 

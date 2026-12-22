@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { actions } = require('../src/actions');
+const { actions, toMarkdown } = require('../src/actions');
 
 /** セクションとタスクの ID には、分かりやすいよう名前をそのまま使用する。「*」で始まるタスクは完了済みとする。 */
 const build = (outline) =>
@@ -114,4 +114,45 @@ test('改行は空白に置き換え、記号はそのまま保存する', () =>
   actions.addTask(sections, { sectionId: 'A', title: '1 行目\r\n2 行目' });
   actions.addTask(sections, { sectionId: 'A', title: '<b>&amp;</b>' });
   assert.deepEqual(outline(sections), { A: ['1 行目 2 行目', '<b>&amp;</b>'] });
+});
+
+test('色とアイコンは、指定したもののみを変更し、null で解除する', () => {
+  const sections = [{ id: 'A', name: 'A', collapsed: false, tasks: [] }];
+  actions.styleSection(sections, { id: 'A', color: 'pink' });
+  actions.styleSection(sections, { id: 'A', icon: 'star' });
+  assert.deepEqual([sections[0].color, sections[0].icon], ['pink', 'star']);
+  actions.styleSection(sections, { id: 'A', color: null });
+  assert.ok(!('color' in sections[0]));
+  assert.equal(sections[0].icon, 'star');
+  assert.throws(() => actions.styleSection(sections, { id: 'A', color: 'x' }), /Unknown color/);
+  assert.throws(() => actions.styleSection(sections, { id: 'A', icon: 'x' }), /Unknown icon/);
+});
+
+test('新しいセクションには、使用数が最も少ない色を割り当てる', () => {
+  const sections = [];
+  for (let i = 0; i < 9; i++) actions.addSection(sections, { name: `${i}`, autoColor: true });
+  const colors = sections.map(({ color }) => color);
+  assert.equal(new Set(colors.slice(0, 8)).size, 8);
+  assert.equal(colors[8], colors[0]);
+  actions.addSection(sections, { name: 'x', autoColor: false });
+  assert.ok(!('color' in sections[9]));
+});
+
+test('設定に応じて、タスクを先頭に追加する', () => {
+  const sections = [{ id: 'A', name: 'A', collapsed: false, tasks: [] }];
+  for (const title of ['1', '2']) actions.addTask(sections, { sectionId: 'A', title, addToTop: true });
+  assert.deepEqual(sections[0].tasks.map(({ title }) => title), ['2', '1']);
+});
+
+test('すべてのセクションを折りたたみ、すべて折りたたみ済みなら展開する', () => {
+  const sections = [true, false].map((collapsed, i) => ({ id: `${i}`, name: 'A', collapsed, tasks: [] }));
+  actions.toggleAll(sections);
+  assert.deepEqual(sections.map(({ collapsed }) => collapsed), [true, true]);
+  actions.toggleAll(sections);
+  assert.deepEqual(sections.map(({ collapsed }) => collapsed), [false, false]);
+});
+
+test('セクションを Markdown のチェックリストに変換する', () => {
+  const tasks = [{ id: '1', title: 'a', done: false }, { id: '2', title: 'b', done: true }];
+  assert.equal(toMarkdown({ id: 'A', name: 'N', collapsed: false, tasks }), '## N\n\n- [ ] a\n- [x] b\n');
 });

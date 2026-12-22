@@ -2,9 +2,17 @@
   <img src="https://raw.githubusercontent.com/euphmat/section-todo/HEAD/images/logo.png" alt="Section TODO: a tidy TODO list for your VS Code sidebar" width="600">
 </p>
 
-Section TODO is a simple TODO list that lives in the VS Code sidebar. Group your tasks into collapsible sections and keep them one click away while you work.
+Section TODO is a simple TODO list that lives in the VS Code sidebar. Group your tasks into colorful, collapsible sections and keep them one click away while you work.
 
-![Adding tasks, checking them off, creating a section, dragging a task to another section, and undoing a delete](https://raw.githubusercontent.com/euphmat/section-todo/HEAD/images/demo.gif)
+![Adding a task, creating a section and giving it a color and an icon, checking off a task that then hides itself, dragging a task to another section, and opening the settings](https://raw.githubusercontent.com/euphmat/section-todo/HEAD/images/demo.gif)
+
+## Highlights
+
+- Give each section one of 8 colors and 24 icons.
+- Completed tasks hide themselves after a few seconds, and you can bring them back at any time.
+- See your progress at a glance: each section has a progress line, and the Activity Bar icon shows how many tasks are left.
+- Drag and drop, keyboard shortcuts, and undo for deletes.
+- No account, no network access, no third-party libraries.
 
 ## Installation
 
@@ -29,10 +37,11 @@ Select the checklist icon in the Activity Bar to open the list.
 ### Sections
 
 - Add: select "+" at the top of the view, type a name, and press Enter.
-- Collapse or expand: click the section name.
-- Rename, delete completed tasks, or delete the section: select "…" on the right of the section, or right-click it.
+- Change the color and icon: click the colored mark next to the name, or select "…" and then "Change Color and Icon". New sections get a color automatically.
+- Collapse or expand: click the section name. To do this for every section at once, use the collapse button at the top of the view.
+- Rename, copy as a Markdown checklist, delete completed tasks, or delete the section: select "…" on the right of the section, or right-click it.
 
-The numbers next to a section name show completed tasks out of the total.
+The numbers next to a section name show completed tasks out of the total. The line under the name fills up as you complete them.
 
 ### Tasks
 
@@ -41,6 +50,10 @@ The numbers next to a section name show completed tasks out of the total.
 - Edit: click the task text, change it, and press Enter. Press Esc to cancel.
 - Delete: select the trash icon on the right of the task.
 
+### Completed tasks
+
+A task is hidden 3 seconds after you complete it. Hidden tasks are not deleted. Select "Show completed" at the bottom of a section to see them again. You can change the delay or turn this off in the settings.
+
 ### Undo a delete
 
 For 10 seconds after deleting something, you can restore it by selecting "Undo" at the bottom of the view.
@@ -48,6 +61,16 @@ For 10 seconds after deleting something, you can restore it by selecting "Undo" 
 ### Reorder
 
 Drag and drop tasks or sections. Tasks can also be moved to another section. To use the keyboard, select an item and press Alt+Up or Alt+Down (Option+Up or Option+Down on macOS).
+
+## Settings
+
+Select the gear button at the top of the view to open the settings.
+
+- `sectionTodo.autoHideCompletedTasks`: hide tasks shortly after they are completed. On by default.
+- `sectionTodo.autoHideDelay`: seconds to wait before a completed task is hidden, from 0 to 60. The default is 3.
+- `sectionTodo.newTaskPosition`: add new tasks at the `bottom` (default) or `top` of a section.
+- `sectionTodo.colorNewSections`: give each new section a color automatically. On by default.
+- `sectionTodo.showBadge`: show the number of remaining tasks on the Activity Bar icon. On by default. The number appears after you open the view for the first time in a window.
 
 ## Where your data is stored
 
@@ -93,6 +116,8 @@ The project is organized as follows.
 - `src/view.js`: manages the view and connects it to the data
 - `src/actions.js`: operations on sections and tasks
 - `src/store.js`: saving to and loading from the file
+- `src/settings.js`: reading the settings
+- `src/palette.js`: the available colors and icons
 - `media/`: HTML, CSS, and script for the view
 - `images/`: icon, logo, and demo animation
 - `scripts/package.js`: creates the `.vsix` file

@@ -75,6 +75,7 @@ for (const [label, content] of [
   ['空の', ''],
   ['未対応のバージョンの', '{ "version": 2, "sections": [] }'],
   ['項目の型が異なる', `{ "version": 1, "sections": [${section('1')}] }`],
+  ['色の型が異なる', '{ "version": 1, "sections": [{ "id": "A", "name": "A", "collapsed": false, "color": 1, "tasks": [] }] }'],
   ['ID が重複した', `{ "version": 1, "sections": [${section(`${task}, ${task}`)}] }`],
 ]) {
   test(`${label}ファイルは読み込まず、上書きもしない`, async () => {

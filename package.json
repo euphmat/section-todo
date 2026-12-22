@@ -2,7 +2,7 @@
   "name": "section-todo",
   "displayName": "Section TODO",
   "description": "A simple TODO list in your sidebar, organized into sections.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "euphmat",
   "license": "MIT",
   "icon": "images/icon.png",
@@ -66,6 +66,18 @@
         "icon": "$(add)"
       },
       {
+        "command": "sidebarTodo.toggleAll",
+        "title": "Collapse or Expand All",
+        "category": "TODO",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "command": "sidebarTodo.openSettings",
+        "title": "Open Settings",
+        "category": "TODO",
+        "icon": "$(gear)"
+      },
+      {
         "command": "sidebarTodo.addTask",
         "title": "Add Task",
         "category": "TODO"
@@ -73,6 +85,16 @@
       {
         "command": "sidebarTodo.renameSection",
         "title": "Rename Section",
+        "category": "TODO"
+      },
+      {
+        "command": "sidebarTodo.styleSection",
+        "title": "Change Color and Icon",
+        "category": "TODO"
+      },
+      {
+        "command": "sidebarTodo.copySection",
+        "title": "Copy as Markdown",
         "category": "TODO"
       },
       {
@@ -91,7 +113,17 @@
         {
           "command": "sidebarTodo.addSection",
           "when": "view == sidebarTodo.view",
-          "group": "navigation"
+          "group": "navigation@1"
+        },
+        {
+          "command": "sidebarTodo.toggleAll",
+          "when": "view == sidebarTodo.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "sidebarTodo.openSettings",
+          "when": "view == sidebarTodo.view",
+          "group": "navigation@3"
         }
       ],
       "webview/context": [
@@ -106,14 +138,24 @@
           "group": "1_edit@2"
         },
         {
+          "command": "sidebarTodo.styleSection",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
+          "group": "1_edit@3"
+        },
+        {
+          "command": "sidebarTodo.copySection",
+          "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
+          "group": "2_copy@1"
+        },
+        {
           "command": "sidebarTodo.deleteDoneTasks",
           "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section' && hasDoneTasks",
-          "group": "2_delete@1"
+          "group": "3_delete@1"
         },
         {
           "command": "sidebarTodo.deleteSection",
           "when": "webviewId == 'sidebarTodo.view' && webviewSection == 'section'",
-          "group": "2_delete@2"
+          "group": "3_delete@2"
         }
       ],
       "commandPalette": [
@@ -126,6 +168,14 @@
           "when": "false"
         },
         {
+          "command": "sidebarTodo.styleSection",
+          "when": "false"
+        },
+        {
+          "command": "sidebarTodo.copySection",
+          "when": "false"
+        },
+        {
           "command": "sidebarTodo.deleteDoneTasks",
           "when": "false"
         },
@@ -134,6 +184,56 @@
           "when": "false"
         }
       ]
+    },
+    "configuration": {
+      "title": "Section TODO",
+      "properties": {
+        "sectionTodo.autoHideCompletedTasks": {
+          "order": 1,
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "Hide tasks shortly after they are completed. Hidden tasks are not deleted; select \"Show completed\" in a section to see them."
+        },
+        "sectionTodo.autoHideDelay": {
+          "order": 2,
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 60,
+          "scope": "application",
+          "markdownDescription": "Seconds to wait before a completed task is hidden. Used when `#sectionTodo.autoHideCompletedTasks#` is on."
+        },
+        "sectionTodo.newTaskPosition": {
+          "order": 3,
+          "type": "string",
+          "enum": [
+            "bottom",
+            "top"
+          ],
+          "enumItemLabels": [
+            "Bottom",
+            "Top"
+          ],
+          "default": "bottom",
+          "scope": "application",
+          "description": "Where new tasks are added in a section."
+        },
+        "sectionTodo.colorNewSections": {
+          "order": 4,
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Give each new section a color automatically."
+        },
+        "sectionTodo.showBadge": {
+          "order": 5,
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show the number of remaining tasks on the Activity Bar icon after the view has been opened."
+        }
+      }
     }
   },
   "scripts": {

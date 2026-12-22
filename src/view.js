@@ -2,9 +2,11 @@
 
 const vscode = require('vscode');
 const { randomBytes } = require('node:crypto');
-const { actions } = require('./actions');
+const { actions, toMarkdown } = require('./actions');
+const { readSettings } = require('./settings');
 
 const UNDO_TIMEOUT_MS = 10_000;
+const STATUS_TIMEOUT_MS = 3_000;
 
 /** @typedef {{ kind: string, id?: string }} Editor 画面で開く入力欄 */
 
@@ -86,6 +88,19 @@ class TodoView {
     if (changed || this.#error !== previousError) this.#post();
   }
 
+  /** 設定の変更を画面へ反映する。 */
+  refresh() {
+    this.#post();
+  }
+
+  /** セクションの内容を、Markdown 形式でクリップボードへコピーする。 */
+  async copySection(id) {
+    const section = this.#store.sections.find((s) => s.id === id);
+    if (!section) return;
+    await vscode.env.clipboard.writeText(toMarkdown(section));
+    vscode.window.setStatusBarMessage(`Copied "${section.name}" as Markdown`, STATUS_TIMEOUT_MS);
+  }
+
   /** データを変更し、画面へ反映する。 */
   async run(type, params) {
     await this.#apply(type, params);
@@ -124,7 +139,8 @@ class TodoView {
 
   async #apply(type, params) {
     if (!Object.hasOwn(actions, type)) return;
-    const undo = await this.#save((sections) => actions[type](sections, params));
+    const { addToTop, autoColor } = readSettings();
+    const undo = await this.#save((sections) => actions[type](sections, { ...params, addToTop, autoColor }));
     if (undo) this.#setUndo(undo);
   }
 
@@ -154,15 +170,25 @@ class TodoView {
   }
 
   #post() {
+    const { autoHide, hideDelay, addToTop, showBadge } = readSettings();
+    this.#updateBadge(showBadge);
     if (!this.#ready) return;
     this.#view?.webview.postMessage({
       seq: this.#seq,
       sections: this.#store.sections,
+      settings: { autoHide, hideDelay, addToTop },
       error: this.#error,
       undoLabel: this.#undo?.label,
       editor: this.#editor,
     });
     this.#editor = undefined;
+  }
+
+  /** アクティビティバーのアイコンに、未完了のタスクの件数を表示する。 */
+  #updateBadge(visible) {
+    if (!this.#view) return;
+    const value = visible ? this.#store.sections.flatMap(({ tasks }) => tasks).filter(({ done }) => !done).length : 0;
+    this.#view.badge = value ? { value, tooltip: value === 1 ? '1 task left' : `${value} tasks left` } : undefined;
   }
 }
 

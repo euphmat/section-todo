@@ -108,7 +108,11 @@ const isSection = (value) =>
   typeof value?.id === 'string' &&
   typeof value.name === 'string' &&
   typeof value.collapsed === 'boolean' &&
+  isOptionalString(value.color) &&
+  isOptionalString(value.icon) &&
   isListOf(value.tasks, isTask);
+
+const isOptionalString = (value) => value === undefined || typeof value === 'string';
 
 const isTask = (value) =>
   typeof value?.id === 'string' && typeof value.title === 'string' && typeof value.done === 'boolean';

@@ -4,8 +4,47 @@
   --line: color-mix(in srgb, var(--vscode-foreground) 30%, transparent);
 }
 
+/* セクションの色。名前は src/palette.js と一致させる。 */
+
+[data-color='red'] {
+  --accent: #e5484d;
+}
+
+[data-color='orange'] {
+  --accent: #ee6c14;
+}
+
+[data-color='yellow'] {
+  --accent: #f5b800;
+  --on-accent: #3b2a00;
+}
+
+[data-color='green'] {
+  --accent: #2a9d5c;
+}
+
+[data-color='teal'] {
+  --accent: #0f9d91;
+}
+
+[data-color='blue'] {
+  --accent: #2f86eb;
+}
+
+[data-color='purple'] {
+  --accent: #8e5cf0;
+}
+
+[data-color='pink'] {
+  --accent: #e0479b;
+}
+
 * {
   box-sizing: border-box;
+}
+
+#icons {
+  display: none;
 }
 
 [hidden] {
@@ -57,9 +96,38 @@ svg {
 
 .header {
   display: flex;
+  position: relative;
   align-items: center;
-  min-height: 28px;
-  border-bottom: 1px solid var(--line);
+  min-height: 32px;
+  padding-bottom: 2px;
+}
+
+/* 見出しの下線。完了したタスクの割合を示す。 */
+
+.header::before,
+.header::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent, var(--vscode-foreground));
+  content: '';
+  pointer-events: none;
+}
+
+.header::before {
+  opacity: 0.25;
+}
+
+.header::after {
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+}
+
+.section:not([data-color]) .header::after {
+  opacity: 0.6;
 }
 
 .toggle {
@@ -72,15 +140,50 @@ svg {
   font-weight: 600;
 }
 
-.toggle svg {
+.chevron {
   margin: 1px 0;
+}
+
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -2px 3px -2px 0;
+  border-radius: 6px;
+  background: var(--accent, var(--line));
+  color: var(--on-accent, #fff);
+}
+
+.section:not([data-color]) .tile {
+  color: var(--vscode-foreground);
+}
+
+.tile svg {
+  stroke-width: 1.4;
+}
+
+.tile.dot {
+  width: 12px;
+  height: 12px;
+  margin: 3px 4px 3px 2px;
+  border-radius: 50%;
+}
+
+.tile.dot svg {
+  display: none;
+}
+
+.tile:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--vscode-foreground)) 40%, transparent);
 }
 
 .toggle[aria-expanded='true'] .chevron {
   transform: rotate(90deg);
 }
 
-.section:has(.toggle[aria-expanded='false']) > :is(.tasks, .editor) {
+.section:has(.toggle[aria-expanded='false']) > :is(.tasks, .editor, .completed) {
   display: none;
 }
 
@@ -148,6 +251,18 @@ svg {
   cursor: pointer;
 }
 
+[data-color] .done {
+  border-color: var(--accent);
+}
+
+[data-color] .done:checked {
+  background: var(--accent);
+}
+
+[data-color] .done:checked::before {
+  background: var(--on-accent, #fff);
+}
+
 .done:checked::before {
   width: 12px;
   height: 12px;
@@ -174,6 +289,131 @@ svg {
 .task:hover .delete,
 .task:has(:focus-visible) .delete {
   opacity: 1;
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateX(8px);
+}
+
+.completed {
+  margin: 4px 0 0 26px;
+  border-radius: 4px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.completed:hover {
+  color: var(--vscode-foreground);
+  text-decoration: underline;
+}
+
+/* 色とアイコンの選択 */
+
+.picker {
+  margin: 6px 0 4px;
+  padding: 8px;
+  border: 1px solid var(--vscode-widget-border, var(--line));
+  border-radius: 8px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editorWidget-foreground);
+}
+
+.swatches,
+.glyphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 4px;
+  justify-items: center;
+}
+
+.glyphs {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.swatches button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.glyphs button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.glyphs button:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+.swatches button[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--vscode-editorWidget-background), 0 0 0 4px var(--vscode-foreground);
+}
+
+.glyphs button:not(.none)[aria-pressed='true'] {
+  background: var(--accent, var(--line));
+  color: var(--on-accent, #fff);
+}
+
+.section:not([data-color]) .glyphs button:not(.none)[aria-pressed='true'] {
+  color: var(--vscode-foreground);
+}
+
+/* 「なし」を示す斜線 */
+
+.picker .none {
+  background: linear-gradient(135deg, transparent 46%, var(--vscode-foreground) 46% 54%, transparent 54%);
+  border: 1px solid var(--line);
+}
+
+.picker .glyphs .none[aria-pressed='true'] {
+  border-color: var(--vscode-foreground);
+  box-shadow: 0 0 0 1px var(--vscode-foreground);
+}
+
+.picker .close {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 2px 10px;
+  border-radius: 4px;
+  color: var(--vscode-textLink-foreground);
+}
+
+.picker .close:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+/* 動き */
+
+@media (prefers-reduced-motion: no-preference) {
+  .task {
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  .header::after {
+    transition: transform 0.3s;
+  }
+
+  .done:checked::before {
+    animation: pop 0.25s;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+    }
+
+    60% {
+      transform: scale(1.25);
+    }
+  }
 }
 
 /* 入力欄 */
